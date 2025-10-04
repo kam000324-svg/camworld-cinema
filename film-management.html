@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Film Manager Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    iframe { width: 100%; height: 315px; margin-top: 10px; border-radius: 8px; }
+    .controls button { margin-right: 10px; }
+  </style>
+</head>
+<body>
+  <header><h1>🎬 Film Manager Dashboard</h1></header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="showtimes.html">Showtimes</a>
+    <a href="booking.html">Schedule</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+
+  <section class="form-box">
+    <h2>Add a New Film</h2>
+    <form id="filmForm">
+      <label for="title">Film Title:</label>
+      <input type="text" id="title" required>
+
+      <label for="runtime">Runtime:</label>
+      <input type="text" id="runtime" required>
+
+      <label for="showtimes">Showtimes (comma-separated):</label>
+      <input type="text" id="showtimes" required>
+
+      <label for="trailer">YouTube Trailer URL (optional):</label>
+      <input type="url" id="trailer">
+
+      <button type="submit">➕ Add Film</button>
+    </form>
+  </section>
+
+  <section class="controls">
+    <button onclick="printSchedule()">🖨 Print Schedule</button>
+    <button onclick="clearFilms()">🧹 Clear All Films</button>
+  </section>
+
+  <section class="film-list" id="filmList">
+    <h2>📽 Current Films</h2>
+  </section>
+
+  <footer><p>© 2025 Mock Cinema</p></footer>
+
+  <script>
+    const form = document.getElementById('filmForm');
+    const filmList = document.getElementById('filmList');
+
+    function loadFilms() {
+      const films = JSON.parse(localStorage.getItem('films') || '[]');
+      films.forEach(film => renderFilm(film));
+    }
+
+    function saveFilm(film) {
+      const films = JSON.parse(localStorage.getItem('films') || '[]');
+      films.push(film);
+      localStorage.setItem('films', JSON.stringify(films));
+    }
+
+    function renderFilm({ title, runtime, showtimes, trailer }) {
+      const filmItem = document.createElement('div');
+      filmItem.className = 'film-item';
+      filmItem.innerHTML = `
+        <h3>${title}</h3>
+        <p>Runtime: ${runtime}</p>
+        <p>Showtimes: ${showtimes}</p>
+        ${trailer ? `<iframe src="${trailer.replace('watch?v=', 'embed/')}" allowfullscreen></iframe>` : ''}
+      `;
+      filmList.appendChild(filmItem);
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const title = document.getElementById('title').value;
+      const runtime = document.getElementById('runtime').value;
+      const showtimes = document.getElementById('showtimes').value;
+      const trailer = document.getElementById('trailer').value;
+
+      const film = { title, runtime, showtimes, trailer };
+      renderFilm(film);
+      saveFilm(film);
+      form.reset();
+    });
+
+    function printSchedule() {
+      window.print();
+    }
+
+    function clearFilms() {
+      localStorage.removeItem('films');
+      filmList.innerHTML = '<h2>📽 Current Films</h2>';
+    }
+
+    loadFilms();
+  </script>
+</body>
+</html>
